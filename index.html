@@ -328,9 +328,16 @@ function stat(m,id,dt){
   return{per,tot:sum(per),st:p.stint+live,ps};
 }
 function mtotal(m,dt){return sum(m.clock)+(curIdx(m)>=0?dt:0)}
+/* Portero del partido: marcado a mano, o con la mayor parte de su tiempo en pista en la posición P */
+function isGK(m,id){
+  const p=m.p[id];if(!p)return false;if(p.gk)return true;
+  const P=p.ps.P||0;if(P<=0)return false;
+  let on=0;for(const k in p.ps)if(k!=='B')on+=p.ps[k];
+  return P>=on/2;
+}
 function fairOf(m,id,mt){
-  const ids=Object.keys(m.p),g=ids.filter(i=>m.p[i].gk).length,N=MD(m).slots.length;
-  if(g>0){if(m.p[id].gk)return mt/g;const o=ids.length-g;return o?mt*Math.min(N-1,o)/o:0}
+  const ids=Object.keys(m.p),g=ids.filter(i=>isGK(m,i)).length,N=MD(m).slots.length;
+  if(g>0){if(isGK(m,id))return mt/g;const o=ids.length-g;return o?mt*Math.min(N-1,o)/o:0}
   return ids.length?mt*Math.min(N,ids.length)/ids.length:0;
 }
 const byNum=m=>(a,b)=>{const x=parseInt(m.p[a].num),y=parseInt(m.p[b].num);return((isNaN(x)?999:x)-(isNaN(y)?999:y))||m.p[a].name.localeCompare(m.p[b].name,'es')};
@@ -353,7 +360,6 @@ function setOn(m,id,on,g,slot){
   const p=m.p[id],k=on?(slot||freeSlot(m,p.gk)):null;
   m.log.push(logE(m,{g,a:on?'in':'out',id,st:p.stint,sl:on?k:p.slot}));
   p.on=on;p.slot=k;p.stint=0;
-  if(on&&k==='P'&&!p.gk&&!Object.values(m.p).some(x=>x.gk))toast('¿Es portero/a? Selecciónalo y pulsa «Marcar portero/a»');
 }
 function tap(id){
   const m=S.match,p=m.p[id];
@@ -509,7 +515,7 @@ function reportPdf(m,H){
   T('Barra: tiempo jugado sobre el del partido. Marca negra: reparto equitativo.',MX,y,8,{c:GR});y+=12;
   /* jugadores */
   for(const id of ids){
-    const p=m.p[id],s=stat(m,id,0),ps=Object.entries(s.ps).filter(([k,v])=>v>=1000).sort((a,b)=>b[1]-a[1]);
+    const p=m.p[id],s=stat(m,id,0),ps=Object.entries(s.ps).filter(([k,v])=>v>=1000).sort((a,b)=>((a[0]==='B')-(b[0]==='B'))||b[1]-a[1]);
     const hasN=!!(p.note&&p.note.trim());
     const nmk=k=>k==='B'?'Banquillo':k==='?'?'Sin asignar':k,rd0=v=>Math.round(v/1000)*1000,sepw=tw('  ·  ',9,0),pl=[];let cl=[],cwd=0;
     ps.forEach(([k,v])=>{const it={t:nmk(k)+' '+fmt(rd0(v)),red:k==='B'},w=tw(it.t,9,it.red);if(cl.length&&cwd+sepw+w>CW){pl.push(cl);cl=[];cwd=0}cwd+=(cl.length?sepw:0)+w;cl.push(it)});
@@ -520,7 +526,7 @@ function reportPdf(m,H){
     T('#'+(p.num||'–'),MX,base,11,{b:1,c:GN});
     const nx=MX+(p.num.length>1?27:22);
     T(clip(p.name||'(sin nombre)',11,1,CW-nx-130),nx,base,11,{b:1});
-    if(p.gk)T('POR',nx+tw(clip(p.name||'(sin nombre)',11,1,CW-nx-130),11,1)+5,base,7.5,{b:1,c:GR});
+    if(isGK(m,id))T('POR',nx+tw(clip(p.name||'(sin nombre)',11,1,CW-nx-130),11,1)+5,base,7.5,{b:1,c:GR});
     T(fmt(tot),W-MX,base,13,{b:1,right:1});
     const by=y+21,fr=mt>0?Math.min(1,tot/mt):0,fx=mt>0?Math.min(1,fairOf(m,id,mt)/mt):0;
     R(MX,by,CW,7,BG);if(fr>0)R(MX,by,CW*fr,7,GN);if(mt>0)R(MX+CW*fx-.75,by-2,1.5,11,INK);
@@ -670,6 +676,11 @@ async function teamsSend(all){
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:all?'Equipos':'Equipo '+pk.teams[0].name});return}}catch(e){if(e&&e.name==='AbortError')return}
   saveBlob(file,file.name);
 }
+function gkSeason(t){
+  const r={},nm=S.history.filter(m=>m.teamId===t.id||(!m.teamId&&m.team===t.name));
+  nm.forEach(m=>{for(const id in m.p)if(isGK(m,id)){const o=r[id]=r[id]||{n:0,ms:0};o.n++;o.ms+=m.p[id].ps.P||0}});
+  return{nm:nm.length,list:t.players.filter(p=>r[p.id]).map(p=>({p,...r[p.id]})).sort((a,b)=>b.n-a.n||b.ms-a.ms)};
+}
 function teamsV(){
   const t=editTeam(),dn={};
   if(t)t.players.forEach(p=>{if(p.num!=='')dn[p.num]=(dn[p.num]||0)+1});
@@ -686,6 +697,7 @@ function teamsV(){
     <div class="row"><button data-a="add">+ Añadir jugador</button></div>
     <details><summary>Pegar lista (una línea por jugador, con dorsal opcional)</summary><textarea id="bulk" placeholder="7 Lucía&#10;10 Ana&#10;Marta"></textarea><div class="row"><button data-a="bulk">Añadir lista</button></div></details></div>
    <div class="row"><button class="bad b2" data-a="delteam">Borrar este equipo</button></div>`:'<div class="card"><p class="note">Crea un equipo para empezar.</p></div>'}
+   ${t?(()=>{const g=gkSeason(t);return `<div class="card"><h2>Porterías de la temporada</h2><p class="note">Partidos del historial en los que cada jugador fue portero/a (marcado, o con la mayor parte de su tiempo en pista en esa posición). Su tiempo de portero no entra en el reparto equitativo del resto.</p>${g.list.length?`<table><thead><tr><th>Nº</th><th>Jugador</th><th>Partidos</th><th>Tiempo en portería</th></tr></thead><tbody>${g.list.map(x=>`<tr><td class="num">${esc(x.p.num)}</td><td>${esc(x.p.name)}</td><td><b>${x.n}</b> de ${g.nm}</td><td>${fmt(x.ms)}</td></tr>`).join('')}</tbody></table>`:`<p class="note">Aún no hay partidos guardados con portero/a (${g.nm} en el historial).</p>`}</div>`})():''}
    <div class="card"><h2>Compartir equipos</h2>
     <p class="note">Un archivo con nombre, modalidad, duración, dorsales y porteros. No incluye partidos. Contiene nombres de jugadores: envíalo solo a los entrenadores del equipo.</p>
     <div class="row">${t?'<button data-a="tsend" data-k="one">Enviar este equipo</button>':''}${S.teams.length>1?'<button data-a="tsend" data-k="all">Enviar todos</button>':''}<button data-a="timpf">Importar archivo</button></div>
@@ -697,7 +709,7 @@ function teamsV(){
 function card(m,id,zone,style){
   const p=m.p[id],c=CC[id]||{};
   const ev=[['goal','G',''],['assist','A',''],['pc','PC',''],['green','','gr'],['yellow','','ye']].map(([k,s,cl])=>c[k]?`<i class="b ${cl}">${s}${(c[k]>1||!s)?c[k]:''}</i>`:'').join('');
-  return `<button class="pl ${zone}${sel===id?' sel':''}${style?' sl':''}"${style?` style="${style}"`:''} data-a="pl" data-id="${id}"><span class="nm${p.name.length>11?' long':''}">${esc(p.name)}</span><span class="r2"><span class="n">#${esc(p.num||'–')}</span><span class="pos">${zone==='f'?(p.slot||''):'BANQ'}</span>${p.gk?'<span class="gk">POR</span>':''}</span><span class="r3"><span class="t" data-pt="tot" data-id="${id}">00:00</span><span class="st" title="Tiempo desde el último cambio">↺ <b data-pt="st" data-id="${id}">00:00</b></span></span><span class="r4">${ev}</span></button>`;
+  return `<button class="pl ${zone}${sel===id?' sel':''}${style?' sl':''}"${style?` style="${style}"`:''} data-a="pl" data-id="${id}"><span class="nm${p.name.length>11?' long':''}">${esc(p.name)}</span><span class="r2"><span class="n">#${esc(p.num||'–')}</span><span class="pos">${zone==='f'?(p.slot||''):'BANQ'}</span>${isGK(m,id)?'<span class="gk">POR</span>':''}</span><span class="r3"><span class="t" data-pt="tot" data-id="${id}">00:00</span><span class="st" title="Tiempo desde el último cambio">↺ <b data-pt="st" data-id="${id}">00:00</b></span></span><span class="r4">${ev}</span></button>`;
 }
 function pitchV(m){
   const md=MD(m),occ={};
@@ -726,7 +738,7 @@ function matchV(){
   else if(m.phase==='break')pb=`<button class="bigplay b1" data-a="play">▶ Iniciar<span class="lg"> ${pname(m,m.per+1)}</span></button>`;
   else pb='<button class="bigplay b1" data-a="play">▶ Reanudar</button>';
   let msg;const sk=sel&&sel.startsWith('s:')?sel.slice(2):null,sp=sel&&m.p[sel]?m.p[sel]:null;
-  const gkb=sp?`<button data-a="gk">${sp.gk?'Quitar portero/a':'Marcar portero/a'}</button>`:'';
+  const gkb=sp?`<button data-a="gk">${isGK(m,sel)?(sp.gk?'Quitar portero/a':'Portero/a (por posición)'):'Marcar portero/a'}</button>`:'';
   if(pend)msg=`Acción: <b>${EVT[pend][0]}</b>. Toca al jugador. <button class="b2" data-a="cancelp">Cancelar</button>`;
   else if(sk)msg=`Posición <b>${sk}</b> libre. Toca un jugador para colocarlo. <button class="b2" data-a="desel">Cancelar</button>`;
   else if(sp&&sp.on)msg=`<b>${esc(sp.name)}</b> (${sp.slot}): toca un suplente para cambiarlo, otro jugador para intercambiar posiciones o una posición libre. ${gkb}<button data-a="out">Sacar sin reemplazo</button><button class="b2" data-a="desel">Cancelar</button>`;
@@ -753,10 +765,10 @@ function summaryV(m,o){
   if(o.tab==='pos'){
     const ks=md.slots.map(s=>s.k);
     thead=`<tr><th>Nº</th><th>Jugador</th>${ks.map(k=>`<th>${k}</th>`).join('')}<th>Banquillo</th><th>Jugado</th><th>Sin asignar</th></tr>`;
-    rows=ids.map(id=>{const p=m.p[id];return `<tr><td class="num">${esc(p.num)}</td><td>${esc(p.name)}${p.gk?' <i class="b">POR</i>':''}</td>${ks.map(k=>`<td data-pt="ps:${k}" data-id="${id}"></td>`).join('')}<td data-pt="ps:B" data-id="${id}"></td><td><b data-pt="tot" data-id="${id}"></b></td><td data-pt="rest" data-id="${id}"></td></tr>`}).join('');
+    rows=ids.map(id=>{const p=m.p[id];return `<tr><td class="num">${esc(p.num)}</td><td>${esc(p.name)}${isGK(m,id)?' <i class="b">POR</i>':''}</td>${ks.map(k=>`<td data-pt="ps:${k}" data-id="${id}"></td>`).join('')}<td data-pt="ps:B" data-id="${id}"></td><td><b data-pt="tot" data-id="${id}"></b></td><td data-pt="rest" data-id="${id}"></td></tr>`}).join('');
   }else{
     thead=`<tr><th>Nº</th><th>Jugador</th>${Array.from({length:n},(_,i)=>`<th>${pshort(m,i)}</th>`).join('')}<th>Total</th><th>% partido</th><th>Reparto (marca = equitativo)</th><th>Dif.</th><th>Acciones</th><th>Notas</th></tr>`;
-    rows=ids.map(id=>{const p=m.p[id];return `<tr><td class="num">${esc(p.num)}</td><td>${esc(p.name)}${p.gk?' <i class="b">POR</i>':''}</td>
+    rows=ids.map(id=>{const p=m.p[id];return `<tr><td class="num">${esc(p.num)}</td><td>${esc(p.name)}${isGK(m,id)?' <i class="b">POR</i>':''}</td>
      ${Array.from({length:n},(_,j)=>`<td>${ab(id,j,-30000,'−')}<span data-pt="per:${j}" data-id="${id}"></span> ${ab(id,j,30000,'+')}</td>`).join('')}
      <td><b data-pt="tot" data-id="${id}"></b></td><td data-pt="pct" data-id="${id}"></td>
      <td><div class="bar"><i data-pt="bar" data-id="${id}"></i><b data-pt="mark" data-id="${id}"></b></div></td><td data-pt="diff" data-id="${id}"></td><td>${evh(id)}</td>
@@ -857,7 +869,7 @@ document.addEventListener('click',async e=>{
     case'pl':tap(id);break;
     case'slot':tapSlot(b.dataset.k);break;
     case'out':act(()=>{if(sel&&m.p[sel]&&m.p[sel].on)setOn(m,sel,false,uid());sel=null});break;
-    case'gk':if(sel&&m.p[sel]){act(()=>{m.p[sel].gk=!m.p[sel].gk;const r=findPlayer(sel);if(r)r.gk=m.p[sel].gk})}break;
+    case'gk':if(sel&&m.p[sel]){act(()=>{m.p[sel].gk=!m.p[sel].gk})}break;
     case'desel':sel=null;render();break;
     case'cancelp':pend=null;render();break;
     case'pev':pend=(pend===b.dataset.k)?null:b.dataset.k;sel=null;render();break;
