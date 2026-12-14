@@ -121,6 +121,74 @@ textarea{min-height:90px;resize:vertical}
 .ag .gr{background:#237a45;border-color:#37c26d}.ag .ye{background:#c9a30f;color:#1b1b10;border-color:#f1c40f}
 .ag .rv{background:transparent;border-style:dashed}.ag .ga{background:#7a2b22;border-color:var(--bad)}
 
+
+/* Móvil y pantallas pequeñas */
+.mbtns{display:contents}
+@media (max-width:700px),(max-height:520px){
+ html,body{font-size:15px}
+ h1{font-size:21px}h2{font-size:18px}
+ .page{padding:10px 10px 30px}
+ .card{padding:12px}
+ button{padding:8px 12px;min-height:44px}
+ .top nav{gap:6px}
+ .prow{grid-template-columns:44px 64px 1fr 66px 44px;gap:6px}
+ .prow.t4{grid-template-columns:70px 1fr 66px 44px}
+ .cvg{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+ .cv{min-height:52px;padding:6px 8px}.cv .dn{font-size:22px;min-width:34px}
+ .cfg input{width:100%}.cfg label{flex:1 1 140px}
+ .modes span{min-width:100%}
+ /* partido */
+ .mh{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;padding:6px 8px;align-items:center}
+ .ph{font-size:12px}.ph b{font-size:16px}
+ .clkw{min-width:0}#clk{font-size:38px}.clkw small{font-size:11px}
+ .score{font-size:28px;min-width:0}.score small{font-size:10px}
+ .mbtns{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+ .mbtns .sp{display:none}
+ .mbtns button{flex:1 1 0;min-width:0;padding:6px 6px;font-size:13.5px;min-height:44px}
+ .bigplay{min-width:0;flex:2 1 0!important;font-size:16px;min-height:48px}
+ .bar2{height:auto;min-height:44px;padding:4px 8px;font-size:12.5px}
+ .bar2 button{min-height:36px;padding:2px 8px;font-size:13px}
+ .cols{display:block;overflow-y:auto;padding:8px 8px 140px}
+ .zone{overflow:visible;margin-bottom:8px;padding:6px}
+ .zone h2{font-size:14px;margin-bottom:6px}
+ .pw{flex:none}
+ .pitch{width:100%;height:auto;aspect-ratio:3/4;max-width:560px;margin:0 auto}
+ .sl{width:var(--cw,28%)}
+ .sl.empty{height:76px;font-size:14px}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));grid-auto-rows:76px;gap:6px}
+ .bz{overflow:visible}.bz .grid{overflow:visible}
+ .pl{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"nm nm" "r2 r2" "t t" "st ev";align-content:space-between;height:76px;padding:4px 6px 3px;border-radius:10px}
+ .pl .nm{grid-area:nm;font-size:13px;line-height:15px;height:15px}.pl .nm.long{font-size:11.5px}
+ .pl .r2{grid-area:r2;height:14px;font-size:10.5px;gap:3px}
+ .pl .n,.pl .pos{padding:0 4px;border-radius:4px}
+ .pl .gk{font-size:9px;padding:0 3px}
+ .pl .r3{display:contents}
+ .pl .t{grid-area:t;font-size:21px;line-height:24px}
+ .pl .st{grid-area:st;margin:0;font-size:10.5px;align-self:end}
+ .pl .r4{grid-area:ev;height:13px;font-size:9.5px;justify-content:flex-end;align-self:end}
+ .b{line-height:13px;padding:0 4px;min-width:13px;border-radius:4px}
+ .bz .acts{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--panel);border-top:1px solid var(--line);margin:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+ .acts .lbl{display:none}
+ .ag{gap:5px;margin-bottom:5px}.ag:last-child{margin-bottom:0}
+ .ag button{min-height:42px;font-size:12px;padding:2px}
+ th,td{padding:6px 4px}
+ .res{font-size:15px}
+}
+.sh{display:none}
+@media (max-width:700px),(max-height:520px){.lg{display:none}.sh{display:inline}.bar2.idle{display:none}#toast{bottom:auto!important;top:70px}}
+/* móvil en horizontal */
+@media (max-height:520px) and (min-width:701px){
+ .mh{display:flex;flex-wrap:nowrap;gap:8px;padding:4px 8px}
+ .ph{font-size:11px;max-width:150px}.ph b{font-size:14px}
+ #clk{font-size:30px}.clkw small,.score small{display:none}.score{font-size:24px}
+ .mbtns{flex:1;flex-wrap:nowrap}.mbtns button{min-height:40px}.bigplay{min-height:40px;font-size:15px}
+ .cols{display:grid;grid-template-columns:1.2fr 1fr;gap:6px;overflow:hidden;padding:6px}
+ .zone{overflow:auto;margin:0}
+ .pitch{aspect-ratio:auto;height:470px;max-width:none}
+ .bz{display:flex;flex-direction:column;overflow:hidden}.bz .grid{overflow:auto;flex:1;min-height:0}
+ .bz .acts{position:static;margin-top:6px;padding:6px 0 0;border-top:1px solid var(--line);background:none}
+ .ag button{min-height:36px}
+}
 /* Resumen */
 table{width:100%;border-collapse:collapse}
 th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;white-space:nowrap}
@@ -157,10 +225,10 @@ const fdate=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('es-ES')}c
 /* ---------- modos de juego ---------- */
 const FH=[{n:2,min:25},{n:4,min:15}],FS=[{n:2,min:20},{n:4,min:10}];
 const MODES={
- h7:{short:'Hierba 7:7',label:'Hierba 7:7 (alevín)',max:12,theme:'hierba',ar:55/45.7,fmts:FH,desc:'P-3-3 · medio campo',slots:[{k:'P',x:50,y:89},{k:'DI',x:16,y:65},{k:'DC',x:50,y:72},{k:'DD',x:84,y:65},{k:'EI',x:16,y:32},{k:'MC',x:50,y:39},{k:'ED',x:84,y:32}]},
- sala:{short:'Sala',label:'Sala',max:12,theme:'sala',ar:1,fmts:FS,desc:'P-2-1-2 · media pista',slots:[{k:'P',x:50,y:88},{k:'DI',x:20,y:66},{k:'DD',x:80,y:66},{k:'MC',x:50,y:46},{k:'EI',x:20,y:24},{k:'ED',x:80,y:24}]},
- h9:{short:'Hierba 9:9',label:'Hierba 9:9 (3/4 de campo)',max:16,theme:'hierba',ar:55/45.7,fmts:FH,desc:'P-3-3-2 · 3/4 de campo (se dibuja medio campo)',slots:[{k:'P',x:50,y:90},{k:'DI',x:16,y:67},{k:'DC',x:50,y:74},{k:'DD',x:84,y:67},{k:'CI',x:16,y:47},{k:'MC',x:50,y:54},{k:'CD',x:84,y:47},{k:'EI',x:32,y:19},{k:'ED',x:68,y:19}]},
- h11:{short:'Hierba 11:11',label:'Hierba 11:11',max:18,theme:'hierba',ar:55/45.7,fmts:FH,desc:'P-4-3-3 · campo completo (se dibuja medio campo)',slots:[{k:'P',x:50,y:91},{k:'DI',x:11,y:67},{k:'DC',x:37,y:73},{k:'DL',x:63,y:73},{k:'DD',x:89,y:67},{k:'CI',x:16,y:47},{k:'MC',x:50,y:54},{k:'CD',x:84,y:47},{k:'EI',x:16,y:18},{k:'EC',x:50,y:25},{k:'ED',x:84,y:18}]}
+ h7:{short:'Hierba 7:7',label:'Hierba 7:7 (alevín)',max:12,theme:'hierba',ar:55/45.7,cw:'30%',fmts:FH,desc:'P-3-3 · medio campo',slots:[{k:'P',x:50,y:89},{k:'DI',x:16,y:65},{k:'DC',x:50,y:72},{k:'DD',x:84,y:65},{k:'EI',x:16,y:32},{k:'MC',x:50,y:39},{k:'ED',x:84,y:32}]},
+ sala:{short:'Sala',label:'Sala',max:12,theme:'sala',ar:1,cw:'32%',fmts:FS,desc:'P-2-1-2 · media pista',slots:[{k:'P',x:50,y:88},{k:'DI',x:20,y:66},{k:'DD',x:80,y:66},{k:'MC',x:50,y:46},{k:'EI',x:20,y:24},{k:'ED',x:80,y:24}]},
+ h9:{short:'Hierba 9:9',label:'Hierba 9:9 (3/4 de campo)',max:16,theme:'hierba',ar:55/45.7,cw:'30%',fmts:FH,desc:'P-3-3-2 · 3/4 de campo (se dibuja medio campo)',slots:[{k:'P',x:50,y:90},{k:'DI',x:16,y:67},{k:'DC',x:50,y:74},{k:'DD',x:84,y:67},{k:'CI',x:16,y:47},{k:'MC',x:50,y:54},{k:'CD',x:84,y:47},{k:'EI',x:32,y:19},{k:'ED',x:68,y:19}]},
+ h11:{short:'Hierba 11:11',label:'Hierba 11:11',max:18,theme:'hierba',ar:55/45.7,cw:'24%',fmts:FH,desc:'P-4-3-3 · campo completo (se dibuja medio campo)',slots:[{k:'P',x:50,y:91},{k:'DI',x:11,y:67},{k:'DC',x:37,y:73},{k:'DL',x:63,y:73},{k:'DD',x:89,y:67},{k:'CI',x:16,y:47},{k:'MC',x:50,y:54},{k:'CD',x:84,y:47},{k:'EI',x:16,y:18},{k:'EC',x:50,y:25},{k:'ED',x:84,y:18}]}
 };
 const MD=m=>MODES[m.mode||'h7'];
 const EVT={goal:['Gol','G'],assist:['Asistencia','A'],pc:['Provoca P.C.','PC'],green:['T. verde',''],yellow:['T. amarilla','']};
@@ -211,6 +279,7 @@ const curTeam=()=>S.teams.find(t=>t.id===S.cfg.team)||null;
 const editTeam=()=>S.teams.find(t=>t.id===S.cfg.tedit)||null;
 function findPlayer(id){for(const t of S.teams){const p=t.players.find(x=>x.id===id);if(p)return p}return null}
 function pickTeam(id){const t=S.teams.find(x=>x.id===id);if(!t)return;S.cfg.team=id;S.cfg.mode=t.mode;S.cfg.fmt=t.fmt}
+const matchDate=()=>S.cfg.date&&S.cfg.dateSet===today()?S.cfg.date:today();
 const mtitle=m=>(m.team?m.team+' vs ':'')+(m.rival||'Partido');
 [S.match,...S.history].forEach(migrate);
 
@@ -341,9 +410,9 @@ async function startMatch(){
   if(!called.length){toast('Marca al menos un jugador convocado');return}
   if(S.match&&!S.match.saved&&!await ask('Hay un partido sin guardar en el historial. ¿Descartarlo?','Descartar'))return;
   const md=MODES[S.cfg.mode],f=md.fmts[S.cfg.fmt]||md.fmts[0];
-  const m={id:uid(),team:tm.name,teamId:tm.id,date:today(),rival:(S.cfg.rival||'').trim(),mode:S.cfg.mode,nField:md.slots.length,nPer:f.n,perMs:f.min*60000,phase:'pre',per:0,running:false,last:0,clock:Array(f.n).fill(0),al:Array(f.n).fill(false),p:{},log:[],saved:false};
+  const m={id:uid(),team:tm.name,teamId:tm.id,date:matchDate(),rival:(S.cfg.rival||'').trim(),mode:S.cfg.mode,nField:md.slots.length,nPer:f.n,perMs:f.min*60000,phase:'pre',per:0,running:false,last:0,clock:Array(f.n).fill(0),al:Array(f.n).fill(false),p:{},log:[],saved:false};
   called.forEach(r=>{m.p[r.id]={name:r.name.trim(),num:String(r.num||'').trim(),gk:!!r.gk,on:false,slot:null,ms:Array(f.n).fill(0),ps:{},stint:0}});
-  S.match=m;sel=null;pend=null;adj=false;view='match';save();render();
+  S.match=m;S.cfg.date='';sel=null;pend=null;adj=false;view='match';save();render();
 }
 
 /* ---------- tablas y exportación ---------- */
@@ -450,7 +519,7 @@ function homeV(){
      <div class="card"><h2>Partido</h2>
      <div class="modes"><span>Modalidad</span>${Object.entries(MODES).map(([k,v])=>`<button class="${c.mode===k?'b1':''}" data-a="mode" data-k="${k}">${v.label}</button>`).join('')}</div>
      <div class="modes"><span>Duración</span>${md.fmts.map((f,i)=>`<button class="${c.fmt===i?'b1':''}" data-a="fmt" data-k="${i}">${f.n} × ${f.min}'</button>`).join('')}</div>
-     <div class="cfg"><label>Rival<input type="text" data-c="rival" value="${esc(c.rival)}" autocomplete="off"></label></div>
+     <div class="cfg"><label>Rival<input type="text" data-c="rival" value="${esc(c.rival)}" autocomplete="off"></label><label>Fecha del partido<input type="date" data-c="date" value="${matchDate()}"></label></div>
      <div class="row"><button class="b1" data-a="startm" ${n?'':'disabled'}>Iniciar partido</button></div></div>`;
   }
   return `<div class="page"><div class="top"><h1>Tiempos de juego</h1>${navTabs('home')}</div>
@@ -483,10 +552,11 @@ function pitchV(m){
   for(const id in m.p){const p=m.p[id];if(p.on&&p.slot)occ[p.slot]=id}
   const sl=md.slots.map(s=>{const st=`left:${s.x}%;top:${s.y}%`,id=occ[s.k];
     return id?card(m,id,'f',st):`<button class="sl empty${sel==='s:'+s.k?' sel':''}" style="${st}" data-a="slot" data-k="${s.k}">+ ${s.k}</button>`}).join('');
-  return `<div class="pw"><div class="pitch ${md.theme}" style="--ar:${md.ar}">${md.theme==='sala'?SVG_S:SVG_H}${sl}</div></div>`;
+  return `<div class="pw"><div class="pitch ${md.theme}" style="--ar:${md.ar};--cw:${md.cw}">${md.theme==='sala'?SVG_S:SVG_H}${sl}</div></div>`;
 }
 function actsV(){
-  const pb=(k,cl)=>`<button class="${cl||''}${pend===k?' on':''}" data-a="pev" data-k="${k}">${EVT[k][0]}</button>`;
+  const SH={assist:'Asist.',pc:'P.C.'};
+  const pb=(k,cl)=>`<button class="${cl||''}${pend===k?' on':''}" data-a="pev" data-k="${k}">${SH[k]?`<span class="lg">${EVT[k][0]}</span><span class="sh">${SH[k]}</span>`:EVT[k][0]}</button>`;
   const tb=(k,cl)=>`<button class="${cl}" data-a="tev" data-k="${k}">${TEV[k]}</button>`;
   return `<div class="acts"><div class="lbl">Acción para un jugador (elige la acción y toca al jugador)</div>
    <div class="ag five">${pb('goal')}${pb('assist')}${pb('pc')}${pb('green','gr')}${pb('yellow','ye')}</div>
@@ -500,8 +570,8 @@ function matchV(){
   let pb;
   if(m.phase==='end')pb='';
   else if(m.running)pb='<button class="bigplay" data-a="play">⏸ Pausar</button>';
-  else if(m.phase==='pre')pb=`<button class="bigplay b1" data-a="play">▶ Iniciar ${pname(m,0)}</button>`;
-  else if(m.phase==='break')pb=`<button class="bigplay b1" data-a="play">▶ Iniciar ${pname(m,m.per+1)}</button>`;
+  else if(m.phase==='pre')pb=`<button class="bigplay b1" data-a="play">▶ Iniciar<span class="lg"> ${pname(m,0)}</span></button>`;
+  else if(m.phase==='break')pb=`<button class="bigplay b1" data-a="play">▶ Iniciar<span class="lg"> ${pname(m,m.per+1)}</span></button>`;
   else pb='<button class="bigplay b1" data-a="play">▶ Reanudar</button>';
   let msg;const sk=sel&&sel.startsWith('s:')?sel.slice(2):null,sp=sel&&m.p[sel]?m.p[sel]:null;
   const gkb=sp?`<button data-a="gk">${sp.gk?'Quitar portero/a':'Marcar portero/a'}</button>`:'';
@@ -514,11 +584,11 @@ function matchV(){
    <div class="ph">${esc(mtitle(m))} · ${md.short} · ${m.nPer}×${Math.round(m.perMs/60000)}'<b>${phName(m)}</b></div>
    <div class="clkw"><div id="clk">00:00</div><small>de ${fmt(m.perMs)}</small></div>
    <div class="score" title="Goles a favor – en contra">${CC._us} – ${CC._t.ga}<small>a favor – en contra</small></div>
-   ${pb}<div class="sp"></div>
-   ${m.phase==='play'?`<button data-a="endhalf">${last?'Fin del partido':'Fin '+pname(m,m.per)}</button>`:''}
-   <button data-a="undo" ${m.log.length?'':'disabled'}>↶ Deshacer</button>
-   <button data-a="tosum">Resumen</button><button data-a="toroster">Inicio</button></div>
-   <div class="bar2"><div>${msg}</div></div>
+   <div class="mbtns">${pb}<div class="sp"></div>
+   ${m.phase==='play'?`<button data-a="endhalf">Fin<span class="lg"> ${last?'del partido':pname(m,m.per)}</span></button>`:''}
+   <button data-a="undo" ${m.log.length?'':'disabled'} aria-label="Deshacer">↶<span class="lg"> Deshacer</span></button>
+   <button data-a="tosum">Resumen</button><button data-a="toroster">Inicio</button></div></div>
+   <div class="bar2${(!pend&&!sel)?' idle':''}"><div>${msg}</div></div>
    <div class="cols"><div class="zone pz"><h2>En pista <b>${nOn}/${N}</b> · ${md.desc}</h2>${pitchV(m)}</div>
    <div class="zone bz"><h2>Banquillo <b>${bench.length}</b> · menos tiempo primero</h2><div class="grid">${bench.map(i=>card(m,i,'b')).join('')}</div>${actsV()}</div></div></div>`;
 }
@@ -597,7 +667,7 @@ setInterval(()=>{const m=S.match;if(m&&m.running){settle(m,Date.now());save()}},
 /* ---------- eventos ---------- */
 document.addEventListener('change',e=>{
   const t=e.target;
-  if(t.dataset.c){S.cfg[t.dataset.c]=t.value;save();return}
+  if(t.dataset.c){S.cfg[t.dataset.c]=t.value;if(t.dataset.c==='date')S.cfg.dateSet=today();save();return}
   if(t.dataset.n){const m=view==='hsum'?histView:S.match;if(!m||!m.p[t.dataset.n])return;m.p[t.dataset.n].note=t.value;const h=S.history.find(x=>x.id===m.id);if(h&&h!==m&&h.p[t.dataset.n])h.p[t.dataset.n].note=t.value;save();return}
   if(t.dataset.tn){const tm=editTeam();if(tm){tm.name=t.value;save()}return}
   if(t.dataset.f){const p=findPlayer(t.dataset.id);if(!p)return;
