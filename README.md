@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/36327785/README.md)
+[README.md](https://github.com/user-attachments/files/36328475/README.md)
 # Tiempos de juego · Hockey
 
 Aplicación web para registrar el tiempo que juega cada jugador en un partido de hockey. Funciona en el navegador y se instala como app (PWA) en tablet, teléfono y PC. No necesita servidor ni cuenta: los datos se guardan en el propio dispositivo.
@@ -29,6 +29,24 @@ El máximo de 12 en alevín lo confirmó el entrenador. La app no aplica otras r
 - Los porteros marcados se comparan solo entre sí.
 - El resto se compara con el tiempo que le correspondería si todos los jugadores de campo se repartieran los puestos por igual.
 - Si no hay portero marcado, todos comparten los puestos.
+
+## Compartir equipos
+
+En *Equipos → Compartir equipos*:
+
+- **Enviar este equipo / Enviar todos:** genera un archivo `.json` con nombre, modalidad, duración, dorsales, nombres y porteros. En teléfono y tablet abre el menú de compartir (WhatsApp, correo, etc.). En PC lo descarga.
+- **Importar archivo:** lee un `.json` recibido. Muestra qué equipos entran y pide confirmación. Si el equipo ya existe (mismo identificador), actualiza nombre, modalidad y jugadores en lugar de duplicarlo.
+- **Copiar o pegar como texto:** alternativa si no se puede enviar el archivo.
+
+El archivo no incluye partidos ni convocatorias. Contiene nombres de jugadores: enviarlo solo a los entrenadores del equipo.
+
+## Informe en PDF
+
+En el resumen de un partido (y en el historial), el botón **Informe PDF** crea un PDF pensado para leer en el teléfono (páginas de 360×640 pt, letra grande). En el móvil abre el menú de compartir, con WhatsApp entre las opciones. En PC lo descarga.
+
+Contenido: equipo, rival, fecha, modalidad, resultado, goles con minuto y autor, tarjetas del rival, y por jugador el tiempo total, una barra con la marca del reparto equitativo, el tiempo por parte, las acciones, el tiempo por posición y las notas.
+
+Nombre: `informe_<fecha>_<equipo>_<rival>.pdf`. Las notas se escriben antes en la vista de resumen.
 
 ## Exportar
 
@@ -64,6 +82,7 @@ Requiere HTTPS (por ejemplo, GitHub Pages).
 
 ## Limitaciones conocidas
 
+- El menú de compartir con archivo depende del navegador. Si no está disponible, el archivo se descarga y se adjunta a mano en WhatsApp.
 - En 11:11 el teléfono muestra las tarjetas muy ajustadas y recorta los nombres largos.
 - Las tarjetas se registran, pero no retiran al jugador del campo.
 - Los parámetros de duración y de convocados son los indicados arriba.
