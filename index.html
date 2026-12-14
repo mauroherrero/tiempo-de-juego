@@ -72,7 +72,7 @@ textarea{min-height:90px;resize:vertical}
 .bar2 b{color:var(--acc)}
 .bar2 button{min-height:40px;padding:4px 12px;flex:none}
 .cols{flex:1;min-height:0;display:grid;grid-template-columns:1.5fr 1fr;gap:12px;padding:12px 14px;overflow:hidden}
-@media (max-aspect-ratio:1/1){.cols{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow:auto}.pitch{height:auto;width:100%}.pw{flex:none}}
+@media (max-aspect-ratio:1/1){.cols{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow:auto}.pw{flex:none}}
 .zone{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;overflow:auto}
 .zone h2{margin:0 0 8px;font-size:19px;color:var(--mut)}
 .zone h2 b{color:var(--tx)}
@@ -99,8 +99,14 @@ textarea{min-height:90px;resize:vertical}
 
 /* Campo */
 .pz{display:flex;flex-direction:column}
-.pw{flex:1;min-height:0;display:flex;justify-content:center;align-items:stretch}
-.pitch{position:relative;height:100%;aspect-ratio:var(--ar);max-width:100%;border-radius:12px;border:2px solid rgba(255,255,255,.55)}
+.pw{flex:1;min-height:0;display:block}
+:root{--c:108px}
+.pitch{position:relative;box-sizing:border-box;width:100%;height:calc(var(--hu)*var(--c) + 4px);max-width:calc(var(--hu)*var(--c)*var(--arx));margin:0 auto;border-radius:12px;border:2px solid rgba(255,255,255,.55)}
+.pitch .pl23{position:absolute;left:0;right:0;bottom:0;aspect-ratio:55/22.9;border-top:2px dashed rgba(255,255,255,.55);pointer-events:none}
+.pitch .area{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:62.5%;aspect-ratio:32.9/14.63;box-sizing:border-box;border:2px solid rgba(255,255,255,.65);border-bottom:0;border-radius:44.5% 44.5% 0 0/100% 100% 0 0;pointer-events:none}
+.pitch .area.a6{width:75%;aspect-ratio:21/9;border-radius:42.9% 42.9% 0 0/100% 100% 0 0}
+.pitch .goal{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:11.1%;aspect-ratio:3.66/1.2;box-sizing:border-box;border:2px solid rgba(255,255,255,.65);border-bottom:0}
+.pitch .a6 .goal{width:14.3%;aspect-ratio:3/1}
 .pitch.hierba{background:repeating-linear-gradient(0deg,#2d8d58 0 12.5%,#27804f 12.5% 25%)}
 .pitch.sala{background:#2f6fb5}
 .pitchsvg{position:absolute;inset:0;width:100%;height:100%}
@@ -153,7 +159,7 @@ textarea{min-height:90px;resize:vertical}
  .zone{overflow:visible;margin-bottom:8px;padding:6px}
  .zone h2{font-size:14px;margin-bottom:6px}
  .pw{flex:none}
- .pitch{width:100%;height:auto;aspect-ratio:3/4;max-width:560px;margin:0 auto}
+ :root{--c:76px}
  .sl{width:var(--cw,28%)}
  .sl.empty{height:76px;font-size:14px}
  .grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));grid-auto-rows:76px;gap:6px}
@@ -185,7 +191,6 @@ textarea{min-height:90px;resize:vertical}
  .mbtns{flex:1;flex-wrap:nowrap}.mbtns button{min-height:40px}.bigplay{min-height:40px;font-size:15px}
  .cols{display:grid;grid-template-columns:1.2fr 1fr;gap:6px;overflow:hidden;padding:6px}
  .zone{overflow:auto;margin:0}
- .pitch{aspect-ratio:auto;height:470px;max-width:none}
  .bz{display:flex;flex-direction:column;overflow:hidden}.bz .grid{overflow:auto;flex:1;min-height:0}
  .bz .acts{position:static;margin-top:6px;padding:6px 0 0;border-top:1px solid var(--line);background:none}
  .ag button{min-height:36px}
@@ -226,10 +231,10 @@ const fdate=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('es-ES')}c
 /* ---------- modos de juego ---------- */
 const FH=[{n:2,min:25},{n:4,min:15}],FS=[{n:2,min:20},{n:4,min:10}];
 const MODES={
- h7:{short:'Hierba 7',label:'Hierba 7',max:12,theme:'hierba',ar:55/45.7,cw:'30%',fmts:FH,desc:'P-3-3 · medio campo',slots:[{k:'P',x:50,y:89},{k:'DI',x:16,y:65},{k:'DC',x:50,y:72},{k:'DD',x:84,y:65},{k:'EI',x:16,y:32},{k:'MC',x:50,y:39},{k:'ED',x:84,y:32}]},
- sala:{short:'Sala',label:'Sala',max:12,theme:'sala',ar:1,cw:'32%',fmts:FS,desc:'P-2-1-2 · media pista',slots:[{k:'P',x:50,y:88},{k:'DI',x:20,y:66},{k:'DD',x:80,y:66},{k:'MC',x:50,y:46},{k:'EI',x:20,y:24},{k:'ED',x:80,y:24}]},
- h9:{short:'Hierba 9',label:'Hierba 9',max:16,theme:'hierba',ar:55/45.7,cw:'30%',fmts:FH,desc:'P-3-3-2 · 3/4 de campo (se dibuja medio campo)',slots:[{k:'P',x:50,y:90},{k:'DI',x:16,y:67},{k:'DC',x:50,y:74},{k:'DD',x:84,y:67},{k:'CI',x:16,y:47},{k:'MC',x:50,y:54},{k:'CD',x:84,y:47},{k:'EI',x:32,y:19},{k:'ED',x:68,y:19}]},
- h11:{short:'Hierba 11',label:'Hierba 11',max:18,theme:'hierba',ar:55/45.7,cw:'24%',fmts:FH,desc:'P-4-3-3 · campo completo (se dibuja medio campo)',slots:[{k:'P',x:50,y:91},{k:'DI',x:11,y:67},{k:'DC',x:37,y:73},{k:'DL',x:63,y:73},{k:'DD',x:89,y:67},{k:'CI',x:16,y:47},{k:'MC',x:50,y:54},{k:'CD',x:84,y:47},{k:'EI',x:16,y:18},{k:'EC',x:50,y:25},{k:'ED',x:84,y:18}]}
+ h7:{short:'Hierba 7',label:'Hierba 7',max:12,theme:'hierba',hu:4.05,arx:1.5,cw:'30%',fmts:FH,desc:'P-3-3 · medio campo',slots:[{k:'P',x:50,y:3.45},{k:'DI',x:16,y:1.9},{k:'DC',x:50,y:2.3},{k:'DD',x:84,y:1.9},{k:'EI',x:16,y:0.6},{k:'MC',x:50,y:1.0},{k:'ED',x:84,y:0.6}]},
+ sala:{short:'Sala',label:'Sala',max:12,theme:'sala',hu:3.5,arx:1.45,cw:'30%',fmts:FS,desc:'P-2-1-2 · media pista',slots:[{k:'P',x:50,y:2.9},{k:'DI',x:20,y:1.9},{k:'DD',x:80,y:1.9},{k:'MC',x:50,y:1.1},{k:'EI',x:20,y:0.6},{k:'ED',x:80,y:0.6}]},
+ h9:{short:'Hierba 9',label:'Hierba 9',max:16,theme:'hierba',hu:5.0,arx:1.45,cw:'30%',fmts:FH,desc:'P-3-3-2 · 3/4 de campo ',slots:[{k:'P',x:50,y:4.4},{k:'DI',x:16,y:2.95},{k:'DC',x:50,y:3.3},{k:'DD',x:84,y:2.95},{k:'CI',x:16,y:1.75},{k:'MC',x:50,y:2.15},{k:'CD',x:84,y:1.75},{k:'EI',x:32,y:0.6},{k:'ED',x:68,y:0.6}]},
+ h11:{short:'Hierba 11',label:'Hierba 11',max:18,theme:'hierba',hu:5.2,arx:1.45,cw:'24%',fmts:FH,desc:'P-4-3-3 · campo completo ',slots:[{k:'P',x:50,y:4.6},{k:'DI',x:12.5,y:3.1},{k:'DC',x:37,y:3.5},{k:'DL',x:63,y:3.5},{k:'DD',x:87.5,y:3.1},{k:'CI',x:16,y:1.85},{k:'MC',x:50,y:2.25},{k:'CD',x:84,y:1.85},{k:'EI',x:16,y:0.6},{k:'EC',x:50,y:1.0},{k:'ED',x:84,y:0.6}]}
 };
 const MD=m=>MODES[m.mode||'h7'];
 const EVT={goal:['Gol','G'],assist:['Asistencia','A'],shot:['Tiro a puerta','TP'],pc:['Provoca P.C.','PC'],green:['Verde',''],yellow:['Amarilla','']};
@@ -720,9 +725,9 @@ function card(m,id,zone,style){
 function pitchV(m){
   const md=MD(m),occ={};
   for(const id in m.p){const p=m.p[id];if(p.on&&p.slot)occ[p.slot]=id}
-  const sl=md.slots.map(s=>{const st=`left:${s.x}%;top:${s.y}%`,id=occ[s.k];
+  const sl=md.slots.map(s=>{const st=`left:${s.x}%;top:calc(${s.y}*var(--c))`,id=occ[s.k];
     return id?card(m,id,'f',st):`<button class="sl empty${sel==='s:'+s.k?' sel':''}" style="${st}" data-a="slot" data-k="${s.k}">+ ${s.k}</button>`}).join('');
-  return `<div class="pw"><div class="pitch ${md.theme}" style="--ar:${md.ar};--cw:${md.cw}">${md.theme==='sala'?SVG_S:SVG_H}${sl}</div></div>`;
+  return `<div class="pw"><div class="pitch ${md.theme}" style="--hu:${md.hu};--arx:${md.arx};--cw:${md.cw}">${md.theme==='sala'?'<i class="area a6"><i class="goal"></i></i>':'<i class="pl23"></i><i class="area"><i class="goal"></i></i>'}${sl}</div></div>`;
 }
 function actsV(){
   const m=S.match,AB={goal:'Gol',assist:'Asist.',pc:'P.C.',shot:'TP',yellow:'A',green:'V'};
@@ -757,7 +762,6 @@ function matchV(){
    <div class="score" title="Goles a favor – en contra">${CC._us} – ${CC._t.ga}<small>a favor – en contra</small></div>
    <div class="mbtns">${pb}<div class="sp"></div>
    ${m.phase==='play'?`<button data-a="endhalf">Fin<span class="lg"> ${last?'del partido':pname(m,m.per)}</span></button>`:''}
-   <button data-a="undo" ${m.log.length?'':'disabled'} aria-label="Deshacer">↶<span class="lg"> Deshacer</span></button>
    <button data-a="tosum">Resumen</button><button data-a="toroster">Inicio</button></div></div>
    <div class="bar2${(!pend&&!sel)?' idle':''}"><div>${msg}</div></div>
    <div class="cols"><div class="zone pz"><h2>En pista <b>${nOn}/${N}</b> · ${md.desc}</h2>${pitchV(m)}</div>
@@ -883,7 +887,6 @@ document.addEventListener('click',async e=>{
     case'tev':act(()=>{m.log.push(logE(m,{g:uid(),a:'ev',k:b.dataset.k,id:null}))});toast(TEV[b.dataset.k]);break;
     case'play':play();break;
     case'endhalf':endHalf();break;
-    case'undo':undo();break;
     case'adjtog':adj=!adj;render();break;
     case'adj':act(()=>{const p=m.p[id],k=+b.dataset.k;p.ms[k]=Math.max(0,p.ms[k]+(+b.dataset.d))});break;
     case'dl':download(m);break;
