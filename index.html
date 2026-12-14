@@ -437,6 +437,105 @@ function saveBlob(blob,name){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Descargado: '+name);
 }
+/* ---------- informe PDF (sin librerías; Helvetica estándar) ---------- */
+const WH=[278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584, 761, 556, 761, 222, 556, 333, 1000, 556, 556, 333, 1000, 667, 333, 1000, 761, 611, 761, 761, 222, 222, 333, 333, 350, 556, 1000, 333, 1000, 500, 333, 944, 761, 500, 667, 278, 333, 556, 556, 556, 556, 260, 556, 333, 737, 370, 556, 584, 333, 737, 333, 400, 584, 333, 333, 333, 556, 537, 278, 333, 333, 365, 556, 834, 834, 834, 611, 667, 667, 667, 667, 667, 667, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278, 722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611, 556, 556, 556, 556, 556, 556, 889, 500, 556, 556, 556, 556, 278, 278, 278, 278, 556, 556, 556, 556, 556, 556, 556, 584, 611, 556, 556, 556, 556, 500, 556, 500],WB=[278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584, 761, 556, 761, 278, 556, 500, 1000, 556, 556, 333, 1000, 667, 333, 1000, 761, 611, 761, 761, 278, 278, 500, 500, 350, 556, 1000, 333, 1000, 556, 333, 944, 761, 500, 667, 278, 333, 556, 556, 556, 556, 280, 556, 333, 737, 370, 556, 584, 333, 737, 333, 400, 584, 333, 333, 333, 611, 556, 278, 333, 333, 365, 556, 834, 834, 834, 611, 722, 722, 722, 722, 722, 722, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278, 722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611, 556, 556, 556, 556, 556, 556, 889, 556, 556, 556, 556, 556, 278, 278, 278, 278, 611, 611, 611, 611, 611, 611, 611, 584, 611, 611, 611, 611, 611, 556, 611, 556];
+const cp=c=>{const k=c.charCodeAt(0);return k<256?k:({8211:150,8212:151,8216:145,8217:146,8220:147,8221:148,8226:149,8230:133}[k]||63)};
+const tw=(s,sz,b)=>{let w=0;const T=b?WB:WH;for(const ch of s){const k=cp(ch);w+=k>=32?T[k-32]:500}return w*sz/1000};
+const clip=(s,sz,b,max)=>{if(tw(s,sz,b)<=max)return s;while(s.length>1&&tw(s+'…',sz,b)>max)s=s.slice(0,-1);return s+'…'};
+function pdfBuild(W,H,pages){
+  const pe=s=>{let o='';for(const ch of s){const k=cp(ch);o+=(k<32||k>126||k===40||k===41||k===92)?'\\'+k.toString(8).padStart(3,'0'):ch}return o};
+  const f3=n=>(Math.round(n*100)/100).toString();
+  const objs=[];
+  objs[1]='<</Type/Catalog/Pages 2 0 R>>';
+  const kids=pages.map((_,i)=>(6+i*2)+' 0 R').join(' ');
+  objs[2]=`<</Type/Pages/Count ${pages.length}/Kids[${kids}]>>`;
+  objs[3]='<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>';
+  objs[4]='<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>';
+  objs[5]='<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Oblique/Encoding/WinAnsiEncoding>>';
+  pages.forEach((pg,i)=>{
+    const ops=pg.map(o=>{
+      if(o.r)return `${f3(o.c[0])} ${f3(o.c[1])} ${f3(o.c[2])} rg ${f3(o.x)} ${f3(H-o.y-o.h)} ${f3(o.w)} ${f3(o.h)} re f`;
+      return `BT /F${o.f} ${f3(o.sz)} Tf ${f3(o.c[0])} ${f3(o.c[1])} ${f3(o.c[2])} rg ${f3(o.x)} ${f3(H-o.y)} Td (${pe(o.t)}) Tj ET`;
+    }).join('\n');
+    objs[6+i*2]=`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</Font<</F1 3 0 R/F2 4 0 R/F3 5 0 R>>>>/Contents ${7+i*2} 0 R>>`;
+    objs[7+i*2]=`<</Length ${ops.length}>>\nstream\n${ops}\nendstream`;
+  });
+  let out='%PDF-1.4\n',off=[];
+  for(let i=1;i<objs.length;i++){off[i]=out.length;out+=`${i} 0 obj\n${objs[i]}\nendobj\n`}
+  const xr=out.length;
+  out+=`xref\n0 ${objs.length}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('');
+  out+=`trailer\n<</Size ${objs.length}/Root 1 0 R/Info<</Title(Informe del partido)/Producer(Tiempos de juego)>>>>\nstartxref\n${xr}\n%%EOF`;
+  const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;
+  return u;
+}
+function reportPdf(m){
+  const W=360,H=640,MX=16,CW=W-2*MX;
+  const INK=[.11,.12,.11],GR=[.42,.46,.44],LN=[.85,.87,.86],BG=[.9,.92,.91],GN=[.18,.62,.38],HD=[.063,.137,.114],YE=[.88,.7,0],WT=[1,1,1];
+  const pages=[];let pg=null,y=0;
+  const R=(x,yy,w,h,c)=>pg.push({r:1,x,y:yy,w,h,c});
+  const T=(t,x,yy,sz,o={})=>pg.push({t,x:o.right?x-tw(t,sz,o.b):o.center?x-tw(t,sz,o.b)/2:x,y:yy,sz,f:o.i?3:o.b?2:1,c:o.c||INK});
+  const mt=mtotal(m,0),md=MD(m),C=evCounts(m),ids=Object.keys(m.p).sort(byNum(m)),n=m.nPer;
+  const mini=()=>{pg=[];pages.push(pg);R(0,0,W,30,HD);T(clip(mtitle(m),11,1,CW-70),MX,19,11,{b:1,c:WT});T(fdate(m.date),W-MX,19,9,{right:1,c:[.75,.82,.78]});y=44};
+  /* cabecera */
+  pg=[];pages.push(pg);R(0,0,W,150,HD);
+  T(fdate(m.date)+' · '+md.short+' · '+n+' × '+Math.round(m.perMs/60000)+"'",MX,24,9,{c:[.75,.82,.78]});
+  const ti=[mtitle(m)];
+  if(tw(ti[0],18,1)>CW){const w=ti[0].split(' ');let a='';while(w.length&&tw((a+' '+w[0]).trim(),18,1)<=CW)a=(a+' '+w.shift()).trim();ti[0]=a||ti[0];ti[1]=clip(w.join(' '),18,1,CW)}
+  ti.forEach((s,i)=>T(clip(s,18,1,CW),MX,48+i*22,18,{b:1,c:WT}));
+  T(C._us+' – '+C._t.ga,W/2,128,44,{b:1,center:1,c:WT});
+  T('a favor – en contra',W/2,144,8,{center:1,c:[.75,.82,.78]});
+  y=170;
+  T('Tiempo de partido '+fmt(mt)+' · Tarjetas del rival: '+C._t.rgreen+' verde, '+C._t.ryellow+' amarilla',MX,y,8.5,{c:GR});y+=18;
+  /* goles */
+  const gl=m.log.filter(e=>e.a==='ev'&&(e.k==='goal'||e.k==='ga'));
+  if(gl.length){
+    T('Goles',MX,y,11,{b:1});y+=14;
+    gl.slice(0,14).forEach(e=>{
+      const lab=e.ph==='pre'?'inicio':e.ph==='break'?'descanso':pshort(m,e.p)+' '+fmt(e.c);
+      T(lab,MX,y,9,{c:GR});
+      T(e.k==='ga'?'Gol en contra':'Gol de '+(m.p[e.id]?m.p[e.id].name:'—'),MX+62,y,9,{b:e.k==='goal',c:e.k==='ga'?[.7,.2,.15]:INK});y+=13});
+    if(gl.length>14){T('y '+(gl.length-14)+' más',MX,y,8.5,{i:1,c:GR});y+=13}
+    y+=6;
+  }
+  R(MX,y,CW,.7,LN);y+=14;
+  T('Tiempo por jugador',MX,y,11,{b:1});y+=12;
+  T('Barra: tiempo jugado sobre el del partido. Marca negra: reparto equitativo.',MX,y,8,{c:GR});y+=12;
+  /* jugadores */
+  for(const id of ids){
+    const p=m.p[id],s=stat(m,id,0),ps=Object.entries(s.ps).filter(([k,v])=>v>=1000).sort((a,b)=>b[1]-a[1]);
+    const hasPs=ps.length>0,hasN=!!(p.note&&p.note.trim());
+    const rh=46+(hasPs?12:0)+(hasN?12:0);
+    if(y+rh>H-26)mini();
+    R(MX,y,CW,.5,LN);
+    const base=y+15,rd=v=>Math.round(v/1000)*1000,tot=sum(p.ms.map(rd));
+    T('#'+(p.num||'–'),MX,base,11,{b:1,c:GN});
+    const nx=MX+(p.num.length>1?27:22);
+    T(clip(p.name||'(sin nombre)',11,1,CW-nx-130),nx,base,11,{b:1});
+    if(p.gk)T('POR',nx+tw(clip(p.name||'(sin nombre)',11,1,CW-nx-130),11,1)+5,base,7.5,{b:1,c:GR});
+    T(fmt(tot),W-MX,base,13,{b:1,right:1});
+    const by=y+21,fr=mt>0?Math.min(1,tot/mt):0,fx=mt>0?Math.min(1,fairOf(m,id,mt)/mt):0;
+    R(MX,by,CW,7,BG);if(fr>0)R(MX,by,CW*fr,7,GN);if(mt>0)R(MX+CW*fx-.75,by-2,1.5,11,INK);
+    let ly=y+41,x=MX;
+    const seg=(t,b)=>{T(t,x,ly,9,{b,c:GR});x+=tw(t,9,b)};
+    p.ms.forEach((v,j)=>{seg((j?'  ·  ':'')+pshort(m,j)+' '+fmt(rd(v)))});
+    const c=C[id]||{};
+    [['goal','Gol'],['assist','Asist.'],['pc','P.C.']].forEach(([k,l])=>{if(c[k])seg('  ·  '+l+' '+c[k],1)});
+    [['green',GN],['yellow',YE]].forEach(([k,col])=>{if(c[k]){x+=8;R(x,ly-8,7,9,col);x+=8;seg(String(c[k]),1)}});
+    if(hasPs){ly+=12;const nm=k=>k==='B'?'Banq.':k==='?'?'s/asignar':k;
+      T(clip(ps.map(([k,v])=>nm(k)+' '+fmt(rd(v))).join('  ·  '),9,0,CW),MX,ly,9,{c:GR})}
+    if(hasN){ly+=12;T(clip(p.note.trim(),9,0,CW),MX,ly,9,{i:1,c:INK})}
+    y+=rh;
+  }
+  R(MX,y,CW,.5,LN);
+  pages.forEach((pp,i)=>{pg=pp;T('Tiempos de juego · '+(i+1)+'/'+pages.length,W/2,H-12,7,{center:1,c:GR})});
+  return pdfBuild(W,H,pages);
+}
+async function sharePdf(m){
+  let u;try{u=reportPdf(m)}catch(e){toast('No se pudo crear el PDF');return}
+  const file=new File([u],fname(m,'pdf').replace(/^tiempos/,'informe'),{type:'application/pdf'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:mtitle(m)+' · '+fdate(m.date)});return}}catch(e){if(e&&e.name==='AbortError')return}
+  saveBlob(file,file.name);
+}
 function download(m){saveBlob(new Blob([csv(m)],{type:'text/csv;charset=utf-8'}),fname(m,'csv'))}
 function copyText(m){
   const t0=table1(m),t=[t0.head.slice(0,-6).join('\t'),...t0.rows.map(r=>r.slice(0,-6).map(cellText).join('\t'))].join('\n');
@@ -525,6 +624,42 @@ function homeV(){
   return `<div class="page"><div class="top"><h1>Tiempos de juego</h1>${navTabs('home')}</div>
    ${S.teams.length?`<div class="chips">${S.teams.map(t=>`<button class="${t.id===c.team?'b1':''}" data-a="team" data-id="${t.id}">${esc(t.name||'Sin nombre')}</button>`).join('')}</div>`:''}${body}</div>`;
 }
+function teamsPack(all){
+  const L=all?S.teams:[editTeam()].filter(Boolean);
+  return {app:'tiempos-hockey',v:1,teams:L.map(t=>({id:t.id,name:t.name,mode:t.mode,fmt:t.fmt,players:t.players.map(p=>({id:p.id,num:p.num,name:p.name,gk:!!p.gk}))}))};
+}
+function teamsParse(txt){
+  let o;try{o=JSON.parse(String(txt).replace(/^\uFEFF/,'').trim())}catch(e){return null}
+  if(!o||o.app!=='tiempos-hockey'||!Array.isArray(o.teams))return null;
+  const str=(v,n)=>String(v==null?'':v).trim().slice(0,n),idok=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,24}$/.test(v)?v:uid();
+  return o.teams.slice(0,30).map(t=>{
+    const mode=MODES[t.mode]?t.mode:'h7',fm=MODES[mode].fmts.length;
+    return {id:idok(t.id),name:str(t.name,60)||'Equipo',mode,fmt:Number.isInteger(t.fmt)&&t.fmt>=0&&t.fmt<fm?t.fmt:0,
+      players:(Array.isArray(t.players)?t.players:[]).slice(0,60).map(p=>({id:idok(p.id),num:str(p.num,3),name:str(p.name,40),gk:!!p.gk}))};
+  });
+}
+async function teamsImport(txt){
+  const L=teamsParse(txt);
+  if(!L||!L.length){toast('Archivo no válido');return}
+  const nw=L.filter(t=>!S.teams.some(x=>x.id===t.id)).length,up=L.length-nw;
+  const nm=L.map(t=>'«'+esc(t.name)+'»').join(', ');
+  const msg=`Se importan ${L.length} equipo${L.length>1?'s':''}: ${nm}.`+(up?` ${up} ya existe${up>1?'n':''} y se actualiza${up>1?'n':''} (nombre, modalidad y jugadores).`:'');
+  if(!await ask(msg,'Importar'))return;
+  L.forEach(t=>{
+    const x=S.teams.find(y=>y.id===t.id);
+    if(x){const old={};x.players.forEach(p=>old[p.id]=p);Object.assign(x,{name:t.name,mode:t.mode,fmt:t.fmt,players:t.players.map(p=>({...p,called:old[p.id]?!!old[p.id].called:false}))})}
+    else S.teams.push({...t,players:t.players.map(p=>({...p,called:false}))});
+  });
+  S.cfg.tedit=L[0].id;if(!S.cfg.team)pickTeam(L[0].id);
+  save();render();toast('Importados: '+L.length);
+}
+async function teamsSend(all){
+  const pk=teamsPack(all);if(!pk.teams.length)return;
+  const txt=JSON.stringify(pk,null,1),nm=all?'equipos':pk.teams[0].name.replace(/[^A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ]+/g,'-').replace(/^-|-$/g,'')||'equipo';
+  const file=new File([txt],'equipo_'+nm+'.json',{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:all?'Equipos':'Equipo '+pk.teams[0].name});return}}catch(e){if(e&&e.name==='AbortError')return}
+  saveBlob(file,file.name);
+}
 function teamsV(){
   const t=editTeam(),dn={};
   if(t)t.players.forEach(p=>{if(p.num!=='')dn[p.num]=(dn[p.num]||0)+1});
@@ -540,7 +675,14 @@ function teamsV(){
     ${t.players.map(p=>`<div class="prow t4"><input type="number" inputmode="numeric" placeholder="Nº" data-f="num" data-id="${p.id}" value="${esc(p.num)}" class="${p.num!==''&&dn[p.num]>1?'dup':''}"><input type="text" class="nm" placeholder="Nombre" autocomplete="off" data-f="name" data-id="${p.id}" value="${esc(p.name)}"><label class="gkc"><input type="checkbox" data-f="gk" data-id="${p.id}" ${p.gk?'checked':''}>Port.</label><button data-a="del" data-id="${p.id}" class="b2 bad" aria-label="Quitar">✕</button></div>`).join('')}
     <div class="row"><button data-a="add">+ Añadir jugador</button></div>
     <details><summary>Pegar lista (una línea por jugador, con dorsal opcional)</summary><textarea id="bulk" placeholder="7 Lucía&#10;10 Ana&#10;Marta"></textarea><div class="row"><button data-a="bulk">Añadir lista</button></div></details></div>
-   <div class="row"><button class="bad b2" data-a="delteam">Borrar este equipo</button></div>`:'<div class="card"><p class="note">Crea un equipo para empezar.</p></div>'}</div>`;
+   <div class="row"><button class="bad b2" data-a="delteam">Borrar este equipo</button></div>`:'<div class="card"><p class="note">Crea un equipo para empezar.</p></div>'}
+   <div class="card"><h2>Compartir equipos</h2>
+    <p class="note">Un archivo con nombre, modalidad, duración, dorsales y porteros. No incluye partidos. Contiene nombres de jugadores: envíalo solo a los entrenadores del equipo.</p>
+    <div class="row">${t?'<button data-a="tsend" data-k="one">Enviar este equipo</button>':''}${S.teams.length>1?'<button data-a="tsend" data-k="all">Enviar todos</button>':''}<button data-a="timpf">Importar archivo</button></div>
+    <input type="file" id="impf" accept=".json,application/json,.txt" hidden>
+    <details><summary>Copiar o pegar como texto</summary>
+     <div class="row">${t?'<button data-a="tcopy" data-k="one">Copiar este equipo</button>':''}${S.teams.length>1?'<button data-a="tcopy" data-k="all">Copiar todos</button>':''}</div>
+     <textarea id="impt" placeholder="Pega aquí el texto de un equipo"></textarea><div class="row"><button data-a="timpt">Importar texto</button></div></details></div></div>`;
 }
 function card(m,id,zone,style){
   const p=m.p[id],c=CC[id]||{};
@@ -613,7 +755,7 @@ function summaryV(m,o){
   const btns=o.ro?`<button data-a="tohist">← Historial</button>`:`<button data-a="${m.phase==='end'?'toroster':'tomatch'}">← ${m.phase==='end'?'Inicio':'Partido'}</button><button data-a="adjtog" class="${o.adj?'b1':''}">Ajustar tiempos</button>`;
   const lines=m.log.map(e=>e.a==='ev'?`<li>${lab(e)} · ${EVT[e.k]?EVT[e.k][0]+' · '+esc(m.p[e.id]?m.p[e.id].name:''):TEV[e.k]}</li>`:`<li>${lab(e)} · ${e.a==='in'?'▲ entra':'▼ sale'} ${esc(m.p[e.id].name)}${e.sl?' ('+e.sl+')':''}</li>`).join('');
   return `<div class="page"><div class="top"><h1>Resumen · ${esc(mtitle(m))} · ${fdate(m.date)}</h1><nav>${btns}
-   <button class="b1" data-a="${o.ro?'hxl':'xl'}" data-id="${m.id}">Descargar Excel</button><button data-a="${o.ro?'hdl':'dl'}" data-id="${m.id}">CSV</button><button data-a="${o.ro?'hcopy':'copy'}" data-id="${m.id}">Copiar</button>
+   <button class="b1" data-a="${o.ro?'hpdf':'pdf'}" data-id="${m.id}">Informe PDF</button><button data-a="${o.ro?'hxl':'xl'}" data-id="${m.id}">Descargar Excel</button><button data-a="${o.ro?'hdl':'dl'}" data-id="${m.id}">CSV</button><button data-a="${o.ro?'hcopy':'copy'}" data-id="${m.id}">Copiar</button>
    ${o.ro?'':`<button data-a="savem" class="${m.saved?'':'b1'}">${m.saved?'Guardado ✓ (actualizar)':'Guardar en historial'}</button><button data-a="newm" class="b2">Nuevo partido</button>`}</nav></div>
    <div class="card"><p class="res"><b>${C._us} – ${C._t.ga}</b> (a favor – en contra) · Tarjetas rival: ${C._t.rgreen} verde, ${C._t.ryellow} amarilla · ${md.short}, ${m.nPer} × ${Math.round(m.perMs/60000)}'</p>
    <div class="row" style="margin:0 0 10px"><button class="${o.tab==='pos'?'':'b1'}" data-a="tab" data-k="simple">Simplificado</button><button class="${o.tab==='pos'?'b1':''}" data-a="tab" data-k="pos">Por posición</button></div>
@@ -669,6 +811,7 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.c){S.cfg[t.dataset.c]=t.value;if(t.dataset.c==='date')S.cfg.dateSet=today();save();return}
   if(t.dataset.n){const m=view==='hsum'?histView:S.match;if(!m||!m.p[t.dataset.n])return;m.p[t.dataset.n].note=t.value;const h=S.history.find(x=>x.id===m.id);if(h&&h!==m&&h.p[t.dataset.n])h.p[t.dataset.n].note=t.value;save();return}
+  if(t.id==='impf'){const f=t.files&&t.files[0];if(f){const r=new FileReader();r.onload=()=>teamsImport(r.result);r.readAsText(f)}return}
   if(t.dataset.tn){const tm=editTeam();if(tm){tm.name=t.value;save()}return}
   if(t.dataset.f){const p=findPlayer(t.dataset.id);if(!p)return;
     if(t.dataset.f==='gk'){p.gk=t.checked;save()}else{p[t.dataset.f]=t.value;save()}}
@@ -682,6 +825,10 @@ document.addEventListener('click',async e=>{
     case'del':{const tm=editTeam(),p=tm&&tm.players.find(x=>x.id===id);if(p&&await ask('¿Quitar a '+esc(p.name||'este jugador')+' del equipo?','Quitar')){tm.players=tm.players.filter(x=>x.id!==id);save();render()}break}
     case'team':pickTeam(id);save();render();break;
     case'tedit':S.cfg.tedit=id;render();break;
+    case'tsend':teamsSend(b.dataset.k==='all');break
+    case'tcopy':{const txt=JSON.stringify(teamsPack(b.dataset.k==='all'));try{await navigator.clipboard.writeText(txt);toast('Copiado')}catch(e){toast('No se pudo copiar')}break}
+    case'timpf':{const f=$('#impf');if(f){f.value='';f.click()}break}
+    case'timpt':{const x=$('#impt');if(x&&x.value.trim())teamsImport(x.value);break}
     case'newteam':{const t={id:uid(),name:'Nuevo equipo',mode:'h7',fmt:0,players:[]};S.teams.push(t);S.cfg.tedit=t.id;if(!S.cfg.team)pickTeam(t.id);save();render();const i=document.querySelector('[data-tn]');if(i){i.focus();i.select()}break}
     case'delteam':{const t=editTeam();if(t&&await ask('¿Borrar el equipo «'+esc(t.name)+'» y sus jugadores? Los partidos guardados no se borran.','Borrar')){S.teams=S.teams.filter(x=>x.id!==t.id);S.cfg.tedit=S.teams[0]?S.teams[0].id:null;if(S.cfg.team===t.id){S.cfg.team=null;if(S.teams[0])pickTeam(S.teams[0].id)}save();render()}break}
     case'tmode':{const t=editTeam();if(t){t.mode=b.dataset.k;if(t.fmt>=MODES[t.mode].fmts.length)t.fmt=0;if(t.id===S.cfg.team){S.cfg.mode=t.mode;S.cfg.fmt=t.fmt}save();render()}break}
@@ -711,6 +858,8 @@ document.addEventListener('click',async e=>{
     case'adjtog':adj=!adj;render();break;
     case'adj':act(()=>{const p=m.p[id],k=+b.dataset.k;p.ms[k]=Math.max(0,p.ms[k]+(+b.dataset.d))});break;
     case'dl':download(m);break;
+    case'pdf':sharePdf(m);break;
+    case'hpdf':{const h=S.history.find(x=>x.id===id);if(h)sharePdf(h);break}
     case'xl':saveBlob(xlsx(m),fname(m,'xlsx'));break;
     case'hxl':{const h=S.history.find(x=>x.id===id);if(h)saveBlob(xlsx(h),fname(h,'xlsx'));break}
     case'copy':copyText(m);break;
