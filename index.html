@@ -96,6 +96,7 @@ textarea{min-height:90px;resize:vertical}
 .pl.f{background:var(--field);border-color:var(--fieldb)}
 .pl.b{background:var(--bench)}
 .pl.sel{outline:4px solid var(--acc);outline-offset:1px}
+.pl.new{box-shadow:inset 0 0 0 5px #f1c40f}
 
 /* Campo */
 .pz{display:flex;flex-direction:column}
@@ -322,9 +323,25 @@ function settle(m,now){
   if(i>=0&&dt>0){
     m.clock[i]+=dt;
     for(const id in m.p){const p=m.p[id];p.stint+=dt;
-      if(p.on){p.ms[i]+=dt;const k=p.slot||'?';p.ps[k]=(p.ps[k]||0)+dt}else p.ps.B=(p.ps.B||0)+dt}
+      if(p.on){p.ms[i]+=dt;p.segT=(p.segT||0)+dt;const k=p.slot||'?';p.ps[k]=(p.ps[k]||0)+dt}else p.ps.B=(p.ps.B||0)+dt}
   }
   m.last=now;
+}
+/* Cambio de posición dentro del campo. Si la posición anterior duró menos de MINPOS, se toma como error:
+   su tiempo pasa a la nueva posición (y se arrastra si esta también es corta). */
+const MINPOS=20000;
+function moveSlot(m,p,k){
+  const old=p.slot;
+  if(p.on&&old&&old!==k){
+    settle(m,Date.now());
+    const t=p.segT||0;
+    if(t>0&&t<MINPOS){
+      p.ps[old]=Math.max(0,(p.ps[old]||0)-t);if(!p.ps[old])delete p.ps[old];
+      p.ps[k]=(p.ps[k]||0)+t;
+      p.segT=t;
+    }else p.segT=0;
+  }
+  p.slot=k;
 }
 function act(fn){const m=S.match;if(m)settle(m,Date.now());fn();save();render()}
 function stat(m,id,dt){
@@ -368,7 +385,7 @@ function evCounts(m){
 function setOn(m,id,on,g,slot){
   const p=m.p[id],k=on?(slot||freeSlot(m,p.gk)):null;
   m.log.push(logE(m,{g,a:on?'in':'out',id,st:p.stint,sl:on?k:p.slot}));
-  p.on=on;p.slot=k;p.stint=0;
+  p.on=on;p.slot=k;p.stint=0;p.segT=0;
 }
 function tap(id){
   const m=S.match,p=m.p[id];
@@ -378,8 +395,8 @@ function tap(id){
     if(p.on){
       if(sel===id)sel=null;
       else if(s&&!s.on){const k=p.slot;setOn(m,id,false,g);setOn(m,sel,true,g,k);sel=null}
-      else if(s&&s.on){const t=p.slot;p.slot=s.slot;s.slot=t;sel=null}
-      else if(sk){p.slot=sk;sel=null}
+      else if(s&&s.on){const t=p.slot;moveSlot(m,p,s.slot);moveSlot(m,s,t);sel=null}
+      else if(sk){moveSlot(m,p,sk);sel=null}
       else sel=id;
     }else{
       if(sel===id)sel=null;
@@ -395,7 +412,7 @@ function tapSlot(k){
   if(pend)return;
   act(()=>{const s=(sel&&m.p[sel])?m.p[sel]:null;
     if(s&&!s.on){setOn(m,sel,true,uid(),k);sel=null}
-    else if(s&&s.on){s.slot=k;sel=null}
+    else if(s&&s.on){moveSlot(m,s,k);sel=null}
     else sel=(sel==='s:'+k)?null:'s:'+k});
 }
 function undo(){
@@ -834,6 +851,9 @@ function tick(){
     else if(k==='mark'){el.style.left=(mt>0?Math.min(100,fairOf(m,id,mt)/mt*100):0)+'%';return}
     if(el.textContent!==t)el.textContent=t;
   });
+  /* borde grueso durante los primeros 20 s en una posición (margen para corregir un error) */
+  document.querySelectorAll('.pl[data-id]').forEach(el=>{const p=m.p[el.dataset.id];
+    el.classList.toggle('new',!!(live&&p&&p.on&&m.phase==='play'&&(p.segT||0)+dt<MINPOS))});
   if(live&&m.running&&i>=0&&m.clock[i]+dt>=m.perMs&&!m.al[i]){m.al[i]=true;beep();if(navigator.vibrate)navigator.vibrate([300,150,300]);toast('Tiempo cumplido: '+fmt(m.perMs));save()}
 }
 setInterval(tick,250);
@@ -849,6 +869,8 @@ document.addEventListener('change',e=>{
   if(t.dataset.f){const p=findPlayer(t.dataset.id);if(!p)return;
     if(t.dataset.f==='gk'){p.gk=t.checked;save()}else{p[t.dataset.f]=t.value;save()}}
 });
+/* vibración corta al pulsar un botón (Android; iOS no la admite) */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,[data-a]');if(b&&!b.disabled&&navigator.vibrate){try{navigator.vibrate(15)}catch(_){}}},true);
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,id=b.dataset.id,m=S.match;
