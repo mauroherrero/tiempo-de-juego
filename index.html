@@ -366,10 +366,13 @@ function isGK(m,id){
   return P>=on/2;
 }
 function fairOf(m,id,mt){
-  const ids=Object.keys(m.p),g=ids.filter(i=>isGK(m,i)).length,N=MD(m).slots.length;
+  const ids=pids(m),g=ids.filter(i=>isGK(m,i)).length,N=MD(m).slots.length;
   if(g>0){if(isGK(m,id))return mt/g;const o=ids.length-g;return o?mt*Math.min(N-1,o)/o:0}
   return ids.length?mt*Math.min(N,ids.length)/ids.length:0;
 }
+/* Al terminar el partido, quien jugó menos de MINPOS (20 s) se considera no convocado */
+const played=(m,id)=>sum(m.p[id].ms)>=MINPOS;
+const pids=m=>{const a=Object.keys(m.p);return m.phase==='end'?a.filter(i=>played(m,i)):a};
 const byNum=m=>(a,b)=>{const x=parseInt(m.p[a].num),y=parseInt(m.p[b].num);return((isNaN(x)?999:x)-(isNaN(y)?999:y))||m.p[a].name.localeCompare(m.p[b].name,'es')};
 const phName=m=>m.phase==='pre'?'Antes del partido':m.phase==='play'?pname(m,m.per):m.phase==='break'?'Descanso':'Final';
 const logE=(m,x)=>Object.assign({ph:m.phase,p:dispIdx(m),c:m.clock[dispIdx(m)]},x);
@@ -468,7 +471,7 @@ async function startMatch(){
 
 /* ---------- tablas y exportación ---------- */
 function table1(m){
-  const ids=Object.keys(m.p).sort(byNum(m)),n=m.nPer,C=evCounts(m),last=String.fromCharCode(66+n);
+  const ids=pids(m).sort(byNum(m)),n=m.nPer,C=evCounts(m),last=String.fromCharCode(66+n);
   const head=['Dorsal','Nombre',...Array.from({length:n},(_,i)=>pname(m,i)),'Total','Goles','Asistencias','Tiros a puerta','Provoca P.C.','Verde','Amarilla','Notas'];
   const rows=ids.map((id,k)=>{
     const p=m.p[id],r=k+2,c=C[id]||{},nn=parseFloat(p.num),rd=v=>Math.round(v/1000)*1000;
@@ -536,7 +539,7 @@ function reportPdf(m,H){
   /* orden: portero, defensas, medios, delanteros y, al final, quienes no jugaron. Si hay varias posiciones, manda la de más tiempo */
   const dom=id=>{let b=null,bv=0;for(const k in m.p[id].ps)if(k!=='B'&&k!=='?'&&m.p[id].ps[k]>bv){bv=m.p[id].ps[k];b=k}return b};
   const grp=id=>{if(isGK(m,id))return[0,0];const k=dom(id);if(!k)return[4,0];const g=k[0]==='D'?1:(k[0]==='C'||k[0]==='M')?2:k[0]==='E'?3:4;return[g,Math.max(0,md.slots.findIndex(x=>x.k===k))]};
-  const nb=byNum(m),ids=Object.keys(m.p).sort((a,b)=>{const x=grp(a),y=grp(b);return(x[0]-y[0])||(x[1]-y[1])||nb(a,b)});
+  const nb=byNum(m),ids=pids(m).sort((a,b)=>{const x=grp(a),y=grp(b);return(x[0]-y[0])||(x[1]-y[1])||nb(a,b)});
     /* cabecera */
   pg=[];pages.push(pg);R(0,0,W,150,HD);
   T(fdate(m.date)+' · '+md.short+' · '+n+' × '+Math.round(m.perMs/60000)+"'",MX,24,9,{c:[.75,.82,.78]});
@@ -686,7 +689,7 @@ function xlsxFile(sheets){
   return zip(files);
 }
 function xlsx(m){
-  const md=MD(m),ids=Object.keys(m.p).sort(byNum(m)),C=evCounts(m),n=m.nPer,rd=v=>Math.round(v/1000)*1000;
+  const md=MD(m),ids=pids(m).sort(byNum(m)),C=evCounts(m),n=m.nPer,rd=v=>Math.round(v/1000)*1000;
   const t1=table1(m),b=s=>({s,b:true});
   const sh1={name:'Tiempos',widths:[9,26,...Array(n).fill(16),14,9,12,14,14,10,12,48],rows:[t1.head.map(b),...t1.rows]};
   const ks=md.slots.map(s=>s.k),lastC=String.fromCharCode(66+ks.length+1);
@@ -764,7 +767,7 @@ async function teamsSend(all){
 }
 function gkSeason(t){
   const r={},nm=S.history.filter(m=>m.teamId===t.id||(!m.teamId&&m.team===t.name));
-  nm.forEach(m=>{for(const id in m.p)if(isGK(m,id)){const o=r[id]=r[id]||{n:0,ms:0};o.n++;o.ms+=m.p[id].ps.P||0}});
+  nm.forEach(m=>{for(const id in m.p)if(played(m,id)&&isGK(m,id)){const o=r[id]=r[id]||{n:0,ms:0};o.n++;o.ms+=m.p[id].ps.P||0}});
   return{nm:nm.length,list:t.players.filter(p=>r[p.id]).map(p=>({p,...r[p.id]})).sort((a,b)=>b.n-a.n||b.ms-a.ms)};
 }
 function teamsV(){
@@ -843,7 +846,7 @@ function matchV(){
    <div class="zone bz"><h2>Banquillo <b>${bench.length}</b> · menos tiempo primero</h2><div class="grid">${bench.map(i=>card(m,i,'b')).join('')}</div>${actsV()}</div></div></div>`;
 }
 function summaryV(m,o){
-  const ids=Object.keys(m.p).sort(byNum(m)),n=m.nPer,md=MD(m),C=evCounts(m);
+  const ids=pids(m).sort(byNum(m)),n=m.nPer,md=MD(m),C=evCounts(m);
   const lab=e=>e.ph==='pre'?'inicio':e.ph==='break'?'descanso':pshort(m,e.p)+' '+fmt(e.c);
   const ab=(id,k,d,t)=>o.adj?`<button class="adj" data-a="adj" data-id="${id}" data-k="${k}" data-d="${d}">${t}</button> `:'';
   const evh=id=>{const c=C[id]||{};return [['goal','G',''],['assist','A',''],['pc','PC',''],['shot','TP',''],['yellow','','ye'],['green','','gr']].map(([k,s,cl])=>c[k]?`<i class="b ${cl}">${s}${(c[k]>1||!s)?c[k]:''}</i>`:'').join(' ')};
@@ -874,7 +877,7 @@ function summaryV(m,o){
 function histV(){
   const h=[...S.history].sort((a,b)=>b.date.localeCompare(a.date));
   return `<div class="page"><div class="top"><h1>Historial</h1>${navTabs('hist')}</div>
-  <div class="card">${h.length?h.map(m=>`<div class="prow" style="grid-template-columns:1fr auto auto auto"><div><b>${esc(mtitle(m))}</b> · ${fdate(m.date)} · ${MD(m).short}<br><span class="note">${Object.keys(m.p).length} jugadores · ${m.clock.map(fmt).join(' + ')}</span></div><button data-a="hview" data-id="${m.id}">Ver</button><button data-a="hxl" data-id="${m.id}">Excel</button><button class="bad b2" data-a="hdel" data-id="${m.id}">Borrar</button></div>`).join(''):'<p class="note">Sin partidos guardados.</p>'}</div></div>`;
+  <div class="card">${h.length?h.map(m=>`<div class="prow" style="grid-template-columns:1fr auto auto auto"><div><b>${esc(mtitle(m))}</b> · ${fdate(m.date)} · ${MD(m).short}<br><span class="note">${pids(m).length} jugadores · ${m.clock.map(fmt).join(' + ')}</span></div><button data-a="hview" data-id="${m.id}">Ver</button><button data-a="hxl" data-id="${m.id}">Excel</button><button class="bad b2" data-a="hdel" data-id="${m.id}">Borrar</button></div>`).join(''):'<p class="note">Sin partidos guardados.</p>'}</div></div>`;
 }
 function render(){
   const a=$('#app');
